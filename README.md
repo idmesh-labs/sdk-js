@@ -79,7 +79,7 @@ console.log(claims.sub)
 | `exchangeCode(code, verifier)` | Redeem the code |
 | `refresh(refreshToken)` | Rotate a token set |
 | `revoke(token)` | RFC 7009 revocation |
-| `userinfo(accessToken)` | UserInfo claims |
+| `userinfo(accessToken)` | UserInfo claims including `additional`, `avatar`, `userInfoName()` |
 | `fetchJwks()` | Download public keys |
 | `verifyToken(token, opts)` | Verify signature and claims (issuer auto-detected) |
 

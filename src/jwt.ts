@@ -23,6 +23,14 @@ export interface TokenClaims {
   acr: string
   amr: string[]
   link: string[]
+  avatar?: string
+  additional?: Record<string, unknown>
+}
+
+/** Returns the display name from a token's additional claims, if present. */
+export function tokenClaimName(claims: TokenClaims): string {
+  const name = claims.additional?.name
+  return typeof name === 'string' ? name : ''
 }
 
 /** A parsed but not yet verified token. Never trust it before verifyJwt. */
@@ -99,6 +107,11 @@ export function decodeJwt(token: string): DecodedJwt {
       acr: asString(claimsRaw.acr),
       amr: asStringArray(claimsRaw.amr),
       link: asStringArray(claimsRaw.link),
+      avatar: asString(claimsRaw.avatar),
+      additional:
+        typeof claimsRaw.additional === 'object' && claimsRaw.additional !== null && !Array.isArray(claimsRaw.additional)
+          ? (claimsRaw.additional as Record<string, unknown>)
+          : undefined,
     },
     signingInput: `${headerPart}.${payloadPart}`,
     signature: base64urlDecode(signaturePart),

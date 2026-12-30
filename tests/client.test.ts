@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, Client, encodeQuery, type Config } from '../src/index'
+import { ApiError, Client, encodeQuery, userInfoName, userInfoAvatar, tokenClaimName, type Config } from '../src/index'
 import { MockTransport } from '../src/testing/mock'
 import { makeKeys, signToken } from './helpers'
 
@@ -84,6 +84,26 @@ describe('Client', () => {
     const info = await new Client(config, transport).userinfo('at-1')
     expect(info.sub).toBe('alice@s1.corp')
     expect(info.email_verified).toBe(true)
+  })
+
+  it('exposes additional user data from userinfo and tokens', async () => {
+    const transport = new MockTransport({
+      [`GET ${auth}/userinfo`]: {
+        status: 200,
+        body: JSON.stringify({
+          sub: 'alice@s1.corp',
+          email: 'alice@corp.local',
+          email_verified: true,
+          avatar: 'https://img.local/a.png',
+          additional: { name: 'Alice Smith', avatar: 'https://img.local/a.png', department: 'sales' },
+        }),
+      },
+    })
+    const info = await new Client(config, transport).userinfo('at-1')
+    expect(userInfoName(info)).toBe('Alice Smith')
+    expect(userInfoAvatar(info)).toBe('https://img.local/a.png')
+    expect(info.additional?.department).toBe('sales')
+    expect(tokenClaimName({ additional: { name: 'Alice Smith' } } as never)).toBe('Alice Smith')
   })
 
   it('revokes a token', async () => {

@@ -24,6 +24,9 @@ export interface TokenSet {
   scope?: string
 }
 
+/** User-defined attributes stored on the authority with predefined name and avatar keys. */
+export type AdditionalUserData = Record<string, unknown>
+
 /** Standard subset of /userinfo claims. */
 export interface UserInfo {
   sub: string
@@ -31,6 +34,20 @@ export interface UserInfo {
   email?: string
   email_verified?: boolean
   preferred_username?: string
+  avatar?: string
+  additional?: AdditionalUserData
+}
+
+/** Returns the display name from additional, falling back to the flat name claim. */
+export function userInfoName(info: UserInfo): string {
+  const name = info.additional?.name
+  return typeof name === 'string' && name !== '' ? name : (info.name ?? '')
+}
+
+/** Returns the avatar URL from additional, falling back to the flat avatar claim. */
+export function userInfoAvatar(info: UserInfo): string {
+  const avatar = info.additional?.avatar
+  return typeof avatar === 'string' && avatar !== '' ? avatar : (info.avatar ?? '')
 }
 
 /**
@@ -142,7 +159,10 @@ export class Client {
       Authorization: `Bearer ${accessToken}`,
       Accept: 'application/json',
     })
-    return JSON.parse(await checkResponse(response)) as UserInfo
+    const info = JSON.parse(await checkResponse(response)) as UserInfo
+    if (!info.name) info.name = userInfoName(info)
+    if (!info.avatar) info.avatar = userInfoAvatar(info)
+    return info
   }
 
   /** Downloads the authority public keys. */

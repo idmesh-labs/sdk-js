@@ -33,6 +33,11 @@ interface Config {
 
 Types: `ResolvedConfig`, `NodeMetadata`, `TokenSet`, `UserInfo`, `LoginRequest`.
 
+`UserInfo` includes `avatar?: string` and `additional?: AdditionalUserData`
+(user-defined JSON object with predefined `name` and `avatar` keys). Use
+`userInfoName(info)` and `userInfoAvatar(info)` to read the display name and
+avatar from `additional` with fallback to flat claims.
+
 ## Transport
 
 ```ts
@@ -57,7 +62,8 @@ interface HttpTransport {
 | `authorizationBearer(header)` | `string \| null` |
 
 `VerifyOptions{issuer, audience, now, clockSkewSeconds, requireExp, nonce}`.
-`TokenClaims{iss, sub, aud, exp, iat, nbf, jti, nonce, acr, amr, link}`.
+`TokenClaims{iss, sub, aud, exp, iat, nbf, jti, nonce, acr, amr, link, avatar?, additional?}`
+and `tokenClaimName(claims)` for `additional.name`.
 
 ## JWKS
 

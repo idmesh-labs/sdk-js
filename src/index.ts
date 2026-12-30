@@ -23,6 +23,7 @@ export {
   EDDSA,
   type JwtHeader,
   type TokenClaims,
+  tokenClaimName,
   type DecodedJwt,
   type VerifyOptions,
   decodeJwt,
@@ -35,6 +36,9 @@ export {
   type NodeMetadata,
   type TokenSet,
   type UserInfo,
+  type AdditionalUserData,
+  userInfoName,
+  userInfoAvatar,
   type LoginRequest,
 } from './client'
 export {
